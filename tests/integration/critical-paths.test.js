@@ -212,6 +212,40 @@ describe('parcours HTTP critiques', { skip: !testDatabaseUrl }, () => {
     assert.equal(await models.Player.count(), initialCount);
   });
 
+  test('une inscription sans preuve ALTCHA est refusée', async () => {
+    const agent = request.agent(app);
+    const home = await agent.get('/').expect(200);
+    const initialCount = await models.Player.count();
+
+    await agent.post('/account/register')
+      .type('form')
+      .send({ _csrf: csrfToken(home) })
+      .expect(302)
+      .expect('Location', '/?auth=register');
+
+    assert.equal(await models.Player.count(), initialCount);
+
+    const response = await agent.get('/?auth=register').expect(200);
+    assert.match(response.text, /vérification anti-robot a échoué/i);
+  });
+
+  test('une inscription avec une preuve ALTCHA invalide est refusée', async () => {
+    const agent = request.agent(app);
+    const home = await agent.get('/').expect(200);
+    const initialCount = await models.Player.count();
+
+    await agent.post('/account/register')
+      .type('form')
+      .send({
+        _csrf: csrfToken(home),
+        altcha: 'preuve-invalide',
+      })
+      .expect(302)
+      .expect('Location', '/?auth=register');
+
+    assert.equal(await models.Player.count(), initialCount);
+  });
+
 
   test('la connexion échoue explicitement avec un mauvais mot de passe', async () => {
     const agent = request.agent(app);

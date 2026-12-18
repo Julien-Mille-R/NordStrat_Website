@@ -6,6 +6,7 @@ import {
   requireNewsManager,
   requireTableBooking,
   requireUser,
+  setFlash,
 } from '../controller/access.controller.js';
 import {
   login,
@@ -175,6 +176,68 @@ const uploadLimiter = rateLimit({
   message: 'Trop de fichiers envoyés. Réessayez dans quelques minutes.',
 });
 
+const router = express.Router();
+
+// ... tes différents rateLimit ...
+
+const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 15,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  store: new PostgresRateLimitStore('uploads'),
+  message: 'Trop de fichiers envoyés. Réessayez dans quelques minutes.',
+});
+
+// ======================================================
+// PROTECTION ALTCHA DES INSCRIPTIONS
+// ======================================================
+
+const altchaRegistrationMiddleware = altcha.middleware({
+  throwOnFailure: false,
+});
+
+function isRegistrationHoneypotFilled(value) {
+  if (value === undefined || value === null) return false;
+
+  if (typeof value === 'string') {
+    return value.trim().length > 0;
+  }
+
+  if (Array.isArray(value)) {
+    return value.some(
+      (item) => typeof item === 'string' && item.trim().length > 0,
+    );
+  }
+
+  return true;
+}
+
+function requireValidRegistrationAltcha(req, res, next) {
+  if (isRegistrationHoneypotFilled(req.body?.website)) {
+    return next();
+  }
+
+  return altchaRegistrationMiddleware(req, res, (error) => {
+    if (error) return next(error);
+
+    if (!res.locals.altcha?.verified) {
+      setFlash(
+        req,
+        'error',
+        'La vérification anti-robot a échoué. Réessayez.',
+      );
+      return res.redirect('/?auth=register');
+    }
+
+    return next();
+  });
+}
+
+// ======================================================
+// FIN PROTECTION ALTCHA
+// ======================================================
+
 router.get('/robots.txt', showRobotsTxt);
 router.get('/sitemap.xml', showSitemapXml);
 router.get('/', showHomePage);
@@ -202,7 +265,13 @@ router.post('/auth/login', requireGuest, authLimiter, login);
 router.post('/auth/resend-verification', requireGuest, authLimiter, resendEmailVerification);
 router.post('/auth/logout', requireUser, logout);
 router.get('/altcha/challenge', altcha.challengeHandler);
-router.post('/account/register', requireGuest, authLimiter, register);
+router.post(
+  '/account/register',
+  requireGuest,
+  authLimiter,
+  requireValidRegistrationAltcha,
+  register,
+);
 router.get('/account', requireUser, showAccount);
 router.get('/account/assaut-de-bruay', requireUser, showOwnPublicEventApplications);
 router.get('/account/assaut-de-bruay/applications/:applicationId/edit', requireUser, showVolunteerApplicationEdit);
