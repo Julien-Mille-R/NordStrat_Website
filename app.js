@@ -64,6 +64,7 @@ export function createApp() {
         baseUri: ["'self'"],
         objectSrc: ["'none'"],
         upgradeInsecureRequests: isProduction ? [] : null,
+        workerSrc: ["'self'", 'blob:'],
       },
     },
     frameguard: { action: 'deny' },
