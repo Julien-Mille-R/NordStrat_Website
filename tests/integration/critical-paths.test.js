@@ -134,6 +134,85 @@ describe('parcours HTTP critiques', { skip: !testDatabaseUrl }, () => {
     assert.equal(response.body.status, 'healthy');
   });
 
+
+  test('une inscription sans honeypot renseigné passe le contrôle anti-robot', async () => {
+    const agent = request.agent(app);
+    const home = await agent.get('/').expect(200);
+    const token = csrfToken(home);
+    const initialCount = await models.Player.count();
+
+    // Champ absent
+    await agent.post('/account/register')
+      .type('form')
+      .send({ _csrf: token })
+      .expect(302)
+      .expect('Location', '/?auth=register');
+
+    // Champ présent mais vide
+    await agent.post('/account/register')
+      .type('form')
+      .send({ _csrf: token, website: '   ' })
+      .expect(302)
+      .expect('Location', '/?auth=register');
+
+    assert.equal(await models.Player.count(), initialCount);
+  });
+
+  test('un honeypot renseigné empêche la création du compte', async () => {
+    const agent = request.agent(app);
+    const home = await agent.get('/').expect(200);
+    const token = csrfToken(home);
+    const initialCount = await models.Player.count();
+
+    await agent.post('/account/register')
+      .type('form')
+      .send({
+        _csrf: token,
+        website: 'https://spam.example',
+      })
+      .expect(302)
+      .expect('Location', '/?auth=login');
+
+    assert.equal(await models.Player.count(), initialCount);
+  });
+
+  test('un honeypot contenant un tableau renseigné est détecté', async () => {
+    const agent = request.agent(app);
+    const home = await agent.get('/').expect(200);
+    const token = csrfToken(home);
+    const initialCount = await models.Player.count();
+
+    await agent.post('/account/register')
+      .type('json')
+      .send({
+        _csrf: token,
+        website: ['spam'],
+      })
+      .expect(302)
+      .expect('Location', '/?auth=login');
+
+    assert.equal(await models.Player.count(), initialCount);
+  });
+
+  test('un honeypot contenant un objet inattendu est détecté', async () => {
+    const agent = request.agent(app);
+    const home = await agent.get('/').expect(200);
+    const token = csrfToken(home);
+    const initialCount = await models.Player.count();
+
+    await agent.post('/account/register')
+      .type('json')
+      .send({
+        _csrf: token,
+        website: { value: 'spam' },
+      })
+      .expect(302)
+      .expect('Location', '/?auth=login');
+
+    assert.equal(await models.Player.count(), initialCount);
+  });
+
+
   test('la connexion échoue explicitement avec un mauvais mot de passe', async () => {
     const agent = request.agent(app);
     const loginResponse = await login(agent, firstUser.email, 'mauvais-mot-de-passe');
