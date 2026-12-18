@@ -49,6 +49,23 @@ export async function register(req, res, next) {
   const passwordConfirmation = req.body.passwordConfirmation || '';
 
   try {
+    const honeypotValue = req.body.website;
+    const honeypotFilled = Array.isArray(honeypotValue)
+      ? honeypotValue.length > 0
+      : typeof honeypotValue === 'string'
+        && honeypotValue.trim().length > 0;
+
+    if (honeypotFilled) {
+      // Réponse identique à une inscription normale :
+      // ne pas révéler au robot qu'il a été détecté.
+      setFlash(
+        req,
+        'success',
+        'Votre compte a été créé. Un e-mail de validation vient de vous être envoyé.',
+      );
+
+      return res.redirect('/?auth=login');
+    }
     if (
       !firstname
       || !lastname

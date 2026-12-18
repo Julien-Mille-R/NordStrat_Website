@@ -81,6 +81,22 @@
     <div id="contentInscription" role="tabpanel" aria-labelledby="tabInscription" hidden class="p-5 md:p-4 md:min-h-[22rem]">
       <form id="formInscription" method="POST" action="/account/register" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-3">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <!-- Champ anti-robot : ne doit jamais être renseigné -->
+        <div
+          aria-hidden="true"
+          class="absolute -left-[10000px] w-px h-px overflow-hidden"
+        >
+          <label for="registerWebsite">
+            Ne pas remplir ce champ
+          </label>
+          <input
+            type="text"
+            id="registerWebsite"
+            name="website"
+            tabindex="-1"
+            autocomplete="off"
+          >
+        </div>
 
         <label class="block text-fantasy-gold font-semibold text-sm">
           Prénom
