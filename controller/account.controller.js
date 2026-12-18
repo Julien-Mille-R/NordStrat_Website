@@ -50,10 +50,24 @@ export async function register(req, res, next) {
 
   try {
     const honeypotValue = req.body.website;
-    const honeypotFilled = Array.isArray(honeypotValue)
-      ? honeypotValue.length > 0
-      : typeof honeypotValue === 'string'
-        && honeypotValue.trim().length > 0;
+    const honeypotFilled = (() => {
+      if (honeypotValue === undefined || honeypotValue === null) {
+        return false;
+      }
+
+      if (typeof honeypotValue === 'string') {
+        return honeypotValue.trim().length > 0;
+      }
+
+      if (Array.isArray(honeypotValue)) {
+        return honeypotValue.some(
+          (value) => typeof value === 'string' && value.trim().length > 0,
+        );
+      }
+
+      // Toute autre structure est considérée comme suspecte.
+      return true;
+    })();
 
     if (honeypotFilled) {
       // Réponse identique à une inscription normale :
