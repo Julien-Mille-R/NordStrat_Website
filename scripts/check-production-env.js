@@ -43,7 +43,7 @@ if (!fs.existsSync(filename)) {
     fail('SITE_URL n’est pas une URL valide.');
   }
 
-  for (const secretName of ['SESSION_SECRET', 'RATE_LIMIT_SECRET', 'POSTGRES_PASSWORD']) {
+  for (const secretName of ['SESSION_SECRET', 'RATE_LIMIT_SECRET', 'POSTGRES_PASSWORD', 'ALTCHA_HMAC_SECRET']) {
     const value = environment[secretName] || '';
     if (value.length < 32 || /replace|example|change/i.test(value)) {
       fail(`${secretName} doit être un secret réel d’au moins 32 caractères.`);
@@ -89,6 +89,13 @@ if (!fs.existsSync(filename)) {
   if (process.platform !== 'win32') {
     const permissions = fs.statSync(filename).mode & 0o777;
     if ((permissions & 0o077) !== 0) fail('le fichier doit être privé (chmod 600).');
+  }
+
+  if (
+    environment.ALTCHA_HMAC_SECRET === environment.SESSION_SECRET
+    || environment.ALTCHA_HMAC_SECRET === environment.RATE_LIMIT_SECRET
+  ) {
+    fail('ALTCHA_HMAC_SECRET doit être différent des autres secrets.');
   }
 
   if (!process.exitCode) console.log('Configuration de production valide.');
