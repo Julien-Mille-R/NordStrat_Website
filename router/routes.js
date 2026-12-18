@@ -176,19 +176,6 @@ const uploadLimiter = rateLimit({
   message: 'Trop de fichiers envoyés. Réessayez dans quelques minutes.',
 });
 
-const router = express.Router();
-
-// ... tes différents rateLimit ...
-
-const uploadLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 15,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  store: new PostgresRateLimitStore('uploads'),
-  message: 'Trop de fichiers envoyés. Réessayez dans quelques minutes.',
-});
-
 // ======================================================
 // PROTECTION ALTCHA DES INSCRIPTIONS
 // ======================================================
