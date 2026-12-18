@@ -11,7 +11,7 @@ const hmacSecret = process.env.ALTCHA_HMAC_SECRET;
 
 if (!hmacSecret || hmacSecret.length < 64) {
   throw new Error(
-    'ALTCHA_HMAC_SECRET doit être défini avec au moins 32 octets aléatoires.',
+    'ALTCHA_HMAC_SECRET doit être défini avec au moins 64 octets aléatoires.',
   );
 }
 

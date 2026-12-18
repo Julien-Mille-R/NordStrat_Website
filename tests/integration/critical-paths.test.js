@@ -78,6 +78,7 @@ describe('parcours HTTP critiques', { skip: !testDatabaseUrl }, () => {
     if (testSchema) process.env.DB_SCHEMA = testSchema;
     process.env.SESSION_SECRET = 'integration-test-session-secret-with-sufficient-length';
     process.env.RATE_LIMIT_SECRET = 'integration-test-rate-limit-secret-with-sufficient-length';
+    process.env.ALTCHA_HMAC_SECRET = 'a'.repeat(64);
     process.env.UPLOAD_ROOT = path.join(temporaryDirectory, 'uploads');
     process.env.ARCHIVE_DIRECTORY = path.join(temporaryDirectory, 'archives');
 
