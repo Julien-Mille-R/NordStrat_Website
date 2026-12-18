@@ -98,6 +98,13 @@
           >
         </div>
 
+        <div class="md:col-span-2 flex justify-center py-2">
+          <altcha-widget
+            challenge="/altcha/challenge"
+            language="fr"
+          ></altcha-widget>
+        </div>
+
         <label class="block text-fantasy-gold font-semibold text-sm">
           Prénom
           <input type="text" id="registerPrenom" name="firstname" required autocomplete="given-name" class="mt-1 md:mt-1 w-full min-h-11 md:min-h-10 px-3 py-2 md:py-1.5 rounded-lg bg-fantasy-brown border-2 border-fantasy-gold/30 text-fantasy-gold-light focus:border-fantasy-gold focus:outline-none">
@@ -150,6 +157,10 @@
           S’inscrire
         </button>
       </form>
+      <script
+        type="module"
+        src="/vendor/altcha/altcha.i18n.min.js"
+      ></script>
     </div>
   </div>
 </div>
