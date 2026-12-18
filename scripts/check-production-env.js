@@ -45,8 +45,8 @@ if (!fs.existsSync(filename)) {
 
   for (const secretName of ['SESSION_SECRET', 'RATE_LIMIT_SECRET', 'POSTGRES_PASSWORD', 'ALTCHA_HMAC_SECRET']) {
     const value = environment[secretName] || '';
-    if (value.length < 32 || /replace|example|change/i.test(value)) {
-      fail(`${secretName} doit être un secret réel d’au moins 32 caractères.`);
+    if (value.length < 64 || /replace|example|change/i.test(value)) {
+      fail(`${secretName} doit être un secret réel d’au moins 64 caractères.`);
     }
   }
   if (environment.POSTGRES_PASSWORD !== environment.DB_PASSWORD) {
