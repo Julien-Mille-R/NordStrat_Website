@@ -208,15 +208,13 @@ function requireValidRegistrationAltcha(req, res, next) {
   return altchaRegistrationMiddleware(req, res, (error) => {
     if (error) return next(error);
 
-    console.log('[ALTCHA] Diagnostic :', {
-      verifiedResLocals: res.locals.altcha?.verified,
-      verifiedReq: req.altcha?.verified,
-      resLocalsKeys: Object.keys(res.locals),
-      reqAltchaKeys: req.altcha ? Object.keys(req.altcha) : [],
+    console.log('[ALTCHA] Résultat vérification :', {
+      verified: res.locals.altcha?.verification?.verified,
+      hasVerification: Boolean(res.locals.altcha?.verification),
       hasPayload: Boolean(req.body?.altcha),
     });
 
-    if (!res.locals.altcha?.verified) {
+    if (!res.locals.altcha?.verification?.verified) {
       setFlash(
         req,
         'error',
