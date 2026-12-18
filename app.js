@@ -91,6 +91,10 @@ export function createApp() {
     index: false,
     maxAge: isProduction ? '1d' : 0,
   }));
+  app.use(
+    '/vendor/altcha',
+    express.static(path.join(__dirname, 'node_modules/altcha/dist/main')),
+  );
   app.use(express.static(path.join(__dirname, 'public')));
   app.use(rejectCrossSiteUnsafeRequest);
   app.use(express.urlencoded({ extended: true }));

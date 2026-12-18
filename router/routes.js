@@ -75,6 +75,7 @@ import {
   leaveTable,
 } from '../controller/reservation.controller.js';
 import { showMembershipList, updateMembership } from '../controller/membership.controller.js';
+import altcha from '../services/altcha.service.js';
 import { showMessageList, updateMessageStatus } from '../controller/message-admin.controller.js';
 import {
   createNewsPost,
@@ -200,6 +201,7 @@ router.post('/reset-password', requireGuest, authLimiter, resetPassword);
 router.post('/auth/login', requireGuest, authLimiter, login);
 router.post('/auth/resend-verification', requireGuest, authLimiter, resendEmailVerification);
 router.post('/auth/logout', requireUser, logout);
+router.get('/altcha/challenge', altcha.challengeHandler);
 router.post('/account/register', requireGuest, authLimiter, register);
 router.get('/account', requireUser, showAccount);
 router.get('/account/assaut-de-bruay', requireUser, showOwnPublicEventApplications);
