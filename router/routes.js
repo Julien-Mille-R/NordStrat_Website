@@ -208,12 +208,6 @@ function requireValidRegistrationAltcha(req, res, next) {
   return altchaRegistrationMiddleware(req, res, (error) => {
     if (error) return next(error);
 
-    console.log('[ALTCHA] Résultat vérification :', {
-      verified: res.locals.altcha?.verification?.verified,
-      hasVerification: Boolean(res.locals.altcha?.verification),
-      hasPayload: Boolean(req.body?.altcha),
-    });
-
     if (!res.locals.altcha?.verification?.verified) {
       setFlash(
         req,

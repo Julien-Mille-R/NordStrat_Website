@@ -154,7 +154,7 @@ export async function register(req, res, next) {
 
     const verificationUrl = `${process.env.SITE_URL}/verify-email?token=${encodeURIComponent(verificationToken)}`;
 
-    await sendEmail({
+    const mailResult = await sendEmail({
       to: player.email,
       subject: 'Validez votre adresse e-mail - Nord Stratégie',
       text: [
@@ -189,6 +189,12 @@ export async function register(req, res, next) {
         <p>Nord Stratégie</p>
       `,
     });
+
+    console.log('[INSCRIPTION] E-mail de validation accepté par SMTP :', {
+      messageId: mailResult.messageId,
+      accepted: mailResult.accepted,
+      rejected: mailResult.rejected,
+    });                         
 
     setFlash(
       req,
